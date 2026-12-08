@@ -1,0 +1,28 @@
+services:
+  php:
+    container_name: ${PHP_CONTAINER_NAME}
+    build:
+      context: docker/php
+    env_file:
+      - .env
+    restart: always
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./docker/php/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
+
+  nginx:
+    container_name: ${NGINX_CONTAINER_NAME}
+    restart: always
+    image: nginx
+    volumes:
+      - ./docker/nginx/config_template/nginx.template.conf:/etc/nginx/templates/nginx.conf.template
+      - ./docker/nginx/config:/etc/nginx/conf.d
+      - ./:/var/www
+    depends_on:
+      - php
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file:
+      - .env
