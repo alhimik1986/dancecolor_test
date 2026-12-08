@@ -20,9 +20,17 @@ RUN install-php-extensions \
     zip \
     pcntl \
     gd \
+    memcached \
     xdebug \
     exif \
     gmp
+
+# Установка imagick для старого Yii 2
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libmagickwand-dev \
+    && pecl install imagick \
+    && docker-php-ext-enable imagick \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN docker-php-ext-enable xdebug
 
