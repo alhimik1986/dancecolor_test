@@ -23,6 +23,7 @@ services:
 
   nginx:
     container_name: ${NGINX_CONTAINER_NAME}
+    hostname: ${NGINX_CONTAINER_NAME}
     restart: always
     image: nginx
     volumes:

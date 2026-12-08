@@ -3,7 +3,11 @@
 declare(strict_types=1);
 
 // NOTE: Make sure this file is not accessible when deployed to production
-if (!in_array(@$_SERVER['REMOTE_ADDR'], ['127.0.0.1', '::1'])) {
+$ipLong = ip2long($_SERVER['REMOTE_ADDR'] ?? '');
+$hostDockerGatewayIp = gethostbyname('host.docker.internal');
+$isDockerSubnet = $ipLong !== false && ($ipLong & ip2long('255.240.0.0')) === ip2long('172.16.0.0');
+$isLocalSubnet = $ipLong !== false && ($ipLong & ip2long('255.255.255.0')) === (ip2long($hostDockerGatewayIp) & ip2long('255.255.255.0'));
+if (!$isDockerSubnet && !$isLocalSubnet && !in_array(@$_SERVER['REMOTE_ADDR'], ['127.0.0.1', '::1'])) {
     die('You are not allowed to access this file.');
 }
 

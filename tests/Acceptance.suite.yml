@@ -8,7 +8,7 @@ actor: AcceptanceTester
 modules:
   enabled:
     - PhpBrowser:
-        url: http://localhost
+        url: http://%NGINX_CONTAINER_NAME%
     - Yii2:
         part: orm
         entryScript: index-test.php
