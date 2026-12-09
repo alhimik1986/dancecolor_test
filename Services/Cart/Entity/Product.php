@@ -17,7 +17,7 @@ class Product
         public string $name,
         public int $categoryId,
         public int $id,
-        public int $seller_id,
+        public int $sellerId,
     ) {
         $this->discountPrice = $totalPrice;
     }
