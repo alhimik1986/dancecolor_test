@@ -11,10 +11,10 @@ class CartPromo
 {
     public function __construct(
         /** @var PromoCategory[] */
-        public [] $promoCategories,
-        public ?PromoCode $promoCode,
-        public ?PromoDelivery $promoDelivery,
-        public ?PromoRegisteredCustomer $promoRegisteredCustomer,
+        public array $promo_categories,
+        public ?PromoCode $promo_code,
+        public ?PromoDelivery $promo_delivery,
+        public ?PromoRegisteredCustomer $promo_registered_customer,
     ) {
     }
 }

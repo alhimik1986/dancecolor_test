@@ -18,14 +18,14 @@ class CartPaymentCalculator
         /** @var Product[][] $groupedProducts */
         $groupedProducts = [];
         foreach ($cartProducts as $product) {
-            $groupedProducts[$product->sellerId] = $product;
+            $groupedProducts[$product->seller_id][] = $product;
         }
 
         $payments = [];
         foreach ($groupedProducts as $sellerId => $products) {
             $sum = 0;
             foreach ($products as $product) {
-                $sum += $product->discountPrice;
+                $sum += $product->discount_price;
             }
             $payments[] = new Payment(products: $products, seller_id: $sellerId, sum: $sum);
         }

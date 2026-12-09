@@ -14,7 +14,7 @@ readonly class PromoRegisteredCustomerApplier
     {
         foreach ($products as $product) {
             if ($promo !== null && $isUserRegistered) {
-                $product->discountPrice *= 1 - $promo->discount;
+                $product->discount_price = (int) ($product->discount_price * (1 - $promo->discount));
             }
         }
     }

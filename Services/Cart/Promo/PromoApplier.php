@@ -6,6 +6,7 @@ namespace app\Services\Cart\Promo;
 
 use app\Services\Cart\Entity\Cart;
 use app\Services\Cart\Entity\CartPromo;
+use app\Services\Cart\Entity\Product;
 use app\Services\Cart\Promo\Category\PromoCategoryApplier;
 use app\Services\Cart\Promo\Category\Repository\PromoCategoryRepositoryInterface;
 use app\Services\Cart\Promo\Code\PromoCodeApplier;
@@ -40,10 +41,10 @@ readonly class PromoApplier
     {
         $orderSum = $this->_getOrderSum($cart->products);
 
-        $this->promoCategoryApplier->apply($cart->products, $allPromo->promoCategories);
-        $this->promoCodeApplier->apply($cart->products, $allPromo->promoCode, $cart->promoCode, $orderSum);
-        $this->promoDeliveryApplier->apply($cart->delivery, $allPromo->promoDelivery, $orderSum);
-        $this->promoRegisteredCustomerApplier->apply($cart->products, $allPromo->promoRegisteredCustomer, $isUserRegistered);
+        $this->promoCategoryApplier->apply($cart->products, $allPromo->promo_categories);
+        $this->promoCodeApplier->apply($cart->products, $allPromo->promo_code, $cart->promoCode, $orderSum);
+        $this->promoDeliveryApplier->apply($cart->delivery, $allPromo->promo_delivery, $orderSum);
+        $this->promoRegisteredCustomerApplier->apply($cart->products, $allPromo->promo_registered_customer, $isUserRegistered);
     }
 
     private function _getAllPromo(?string $promoCode): CartPromo
@@ -57,11 +58,12 @@ readonly class PromoApplier
     }
 
     // todo: уточнить на всякий случай, что входит с сумму заказа (только сумма товаров, без доставки и прочих дополнительных расходов)
+    /** @param Product[] $products */
     private function _getOrderSum(array $products): int
     {
         $sum = 0;
         foreach ($products as $product) {
-            $sum += $product->totalPrice;
+            $sum += $product->total_price;
         }
         return $sum;
     }

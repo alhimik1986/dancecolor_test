@@ -11,9 +11,9 @@ use yii\base\Model;
 
 class CartDto extends Model
 {
-    public array $products;
-    public array $delivery;
-    public string $promo_code;
+    public ?array $products = null;
+    public ?array $delivery = null;
+    public ?string $promo_code = null;
 
     public function rules(): array
     {
@@ -28,7 +28,7 @@ class CartDto extends Model
         ];
     }
 
-    public function convert(?array $data): ?Cart
+    public function convert(?array $data): Cart
     {
         $this->setAttributes($data);
         $this->validate();
@@ -41,7 +41,7 @@ class CartDto extends Model
         return new Cart(
             products: $this->getProducts($this->products ?? []),
             delivery: $this->getDelivery($this->delivery),
-            promoCode: $this->promo_code,
+            promoCode: (string)$this->promo_code,
         );
     }
 
@@ -52,29 +52,29 @@ class CartDto extends Model
         foreach($productsData as $productData) {
             $productDto = new ProductDto();
             $productEntity = $productDto->convert($productData);
-            if (!$productDto->hasErrors()) {
-                foreach($productDto->errors as $errors) {
-                    foreach($errors as $property => $error) {
-                        $this->addError('products', $error);
-                    }
+
+            foreach($productDto->errors as $errors) {
+                foreach($errors as $error) {
+                    $this->addError('products', $error);
                 }
             }
+
             $result[] = $productEntity;
         }
         return $result;
     }
 
-    private function getDelivery(?array $deliveryData): ?Delivery
+    private function getDelivery(?array $deliveryData): Delivery
     {
         $deliveryDto = new DeliveryDto();
         $result = $deliveryDto->convert($deliveryData);
-        if (!$deliveryDto->hasErrors()) {
-            foreach($deliveryDto->errors as $errors) {
-                foreach($errors as $property => $error) {
-                    $this->addError('delivery', $error);
-                }
+
+        foreach($deliveryDto->errors as $errors) {
+            foreach($errors as $error) {
+                $this->addError('delivery', $error);
             }
         }
+
         return $result;
     }
 }

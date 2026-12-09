@@ -9,7 +9,7 @@ class CartResult
     public function __construct(
         public Cart $cart,
         /** @var Payment[] */
-        public array $payment,
+        public array $payments,
         /** @var string[][] | null */
         public ?array $errors,
     ) {

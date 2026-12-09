@@ -14,7 +14,7 @@ readonly class PromoCodeApplier
     {
         foreach ($products as $product) {
             if ($promo !== null && $promo->code === $promoCode && $orderSum >= $promo->minOrderValue) {
-                $product->discountPrice *= 1 - $promo->discount;
+                $product->discount_price = (int) ($product->discount_price * (1 - $promo->discount));
             }
         }
     }

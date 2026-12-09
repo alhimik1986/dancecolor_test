@@ -21,10 +21,13 @@ readonly class CartCalculator
     {
         $cartDto = new CartDto($data);
         $cart = $cartDto->convert($data);
-        $this->promoApplier->apply($cart, $isUserRegistered);
 
-        $payments = $this->cartPaymentCalculator->calculate($cart->products);
+        $payments = [];
+        if (!$cartDto->hasErrors()) {
+            $this->promoApplier->apply($cart, $isUserRegistered);
+            $payments = $this->cartPaymentCalculator->calculate($cart->products);
+        }
 
-        return new CartResult(cart: $cart, payment: $payments, errors: $cartDto->hasErrors() ? $cartDto->errors : null);
+        return new CartResult(cart: $cart, payments: $payments, errors: $cartDto->hasErrors() ? $cartDto->errors : null);
     }
 }

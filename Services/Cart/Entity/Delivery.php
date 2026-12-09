@@ -6,12 +6,12 @@ namespace app\Services\Cart\Entity;
 
 class Delivery
 {
-    public int $discountPrice;
+    public int $discount_price;
 
     public function __construct(
         public int $price,
-        public bool $isExpressDelivery,
+        public bool $is_express_delivery,
     ) {
-        $this->discountPrice = $this->price;
+        $this->discount_price = $this->price;
     }
 }

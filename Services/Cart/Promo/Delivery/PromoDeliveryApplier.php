@@ -18,7 +18,7 @@ readonly class PromoDeliveryApplier
     public function apply(Delivery $delivery, ?PromoDelivery $promo, int $orderSum): array
     {
         if ($promo && $orderSum >= $promo->minOrderValue) {
-            $delivery->discountPrice = 0;
+            $delivery->discount_price = 0;
             return $this->gift->get();
         }
         return [];

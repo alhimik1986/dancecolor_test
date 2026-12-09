@@ -19,10 +19,10 @@ readonly class PromoCategoryApplier
         $nonHiddenPromos = array_filter($promos, static fn(PromoCategory $promo) => !$promo->isHidden);
 
         foreach ($products as $product) {
-            $fitPromos = array_filter($nonHiddenPromos, static fn(PromoCategory $promo) => in_array($product->categoryId, $promo->categoryIds));
+            $fitPromos = array_filter($nonHiddenPromos, static fn(PromoCategory $promo) => in_array($product->category_id, $promo->categoryIds));
             $promo = $this->_getMaxPromo($fitPromos);
             if ($promo !== null) {
-                $product->discountPrice *= 1 - $promo->discount;
+                $product->discount_price = (int) ($product->discount_price * (1 - $promo->discount));
             }
         }
     }

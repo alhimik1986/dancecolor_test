@@ -9,11 +9,11 @@ use yii\base\Model;
 
 class ProductDto extends Model
 {
-    public int $total_price;
-    public string $name;
-    public int $category_id;
-    public int $id;
-    public int $seller_id;
+    public ?string $total_price = null;
+    public ?string $name = null;
+    public ?string $category_id = null;
+    public ?string $id = null;
+    public ?string $seller_id = null;
 
     public function rules(): array
     {
@@ -35,19 +35,17 @@ class ProductDto extends Model
         ];
     }
 
-    public function convert(array $data): ?Product
+    public function convert(array $data): Product
     {
         $this->setAttributes($data);
-        if (! $this->validate()) {
-            return null;
-        }
+        $this->validate();
 
         return new Product(
-            totalPrice: $this->total_price,
-            name: $this->name,
-            categoryId: $this->category_id,
-            id: $this->id,
-            sellerId: $this->seller_id,
+            total_price: (int)$this->total_price,
+            name: (string)$this->name,
+            category_id: (int)$this->category_id,
+            id: (int)$this->id,
+            seller_id: (int)$this->seller_id,
         );
     }
 }

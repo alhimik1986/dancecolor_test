@@ -9,28 +9,32 @@ use yii\base\Model;
 
 class DeliveryDto extends Model
 {
-    public int $price;
-    public bool $is_express_delivery;
+    public ?string $price = null;
+    public ?string $is_express_delivery = null;
 
     public function rules(): array
     {
         return [
-            ['discount_price', 'required'],
-            ['discount_price', 'integer'],
+            ['price', 'required'],
+            ['price', 'integer'],
 
-            ['is_express_delivery', 'required'],
-            ['is_express_delivery', 'integer'],
+            ['is_express_delivery', 'boolean'],
         ];
     }
 
-    public function convert(array $data): ?Delivery
+    public function convert(?array $data): Delivery
     {
         $this->setAttributes($data);
         $this->validate();
 
+        // Защищаю поле от несрабатывания, если его неправильно назовут или переименуют
+        if (!array_key_exists('is_express_delivery', $data)) {
+            $this->addError('is_express_delivery', 'Не указано поле is_express_delivery');
+        }
+
         return new Delivery(
-            price: $this->price,
-            isExpressDelivery: $this->is_express_delivery,
+            price: (int)$this->price,
+            is_express_delivery: (bool)$this->is_express_delivery,
         );
     }
 }

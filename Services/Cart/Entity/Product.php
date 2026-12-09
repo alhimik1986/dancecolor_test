@@ -10,15 +10,15 @@ namespace app\Services\Cart\Entity;
  */
 class Product
 {
-    public int $discountPrice;
+    public int $discount_price;
 
     public function __construct(
-        public int $totalPrice,
+        public int $total_price,
         public string $name,
-        public int $categoryId,
+        public int $category_id,
         public int $id,
-        public int $sellerId,
+        public int $seller_id,
     ) {
-        $this->discountPrice = $totalPrice;
+        $this->discount_price = $total_price;
     }
 }
