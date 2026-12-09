@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\Services\Cart;
+
+use app\Services\Cart\Dto\CartDto;
+use app\Services\Cart\Entity\CartResult;
+use app\Services\Cart\Payment\CartPaymentCalculator;
+use app\Services\Cart\Promo\PromoApplier;
+
+readonly class CartCalculator
+{
+    public function __construct(
+        private PromoApplier $promoApplier,
+        private CartPaymentCalculator $cartPaymentCalculator,
+    ) {
+    }
+
+    public function calculate(?array $data, bool $isUserRegistered): CartResult
+    {
+        $cartDto = new CartDto($data);
+        $cart = $cartDto->convert($data);
+        $this->promoApplier->apply($cart, $isUserRegistered);
+
+        $payments = $this->cartPaymentCalculator->calculate($cart->products);
+
+        return new CartResult(cart: $cart, payment: $payments, errors: $cartDto->hasErrors() ? $cartDto->errors : null);
+    }
+}
