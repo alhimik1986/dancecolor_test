@@ -16,6 +16,7 @@ $config = [
                 'viewPath' => '@app/mail',
             ],
         ],
+        'definitions' => require __DIR__ . '/di.php',
     ],
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
