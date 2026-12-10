@@ -70,6 +70,76 @@ final class CartDtoTest extends Unit
         self::assertSame(['Не указано поле promo_code'], $dto->errors['promo_code']);
     }
 
+    public function testNullPayloadProducesErrorsForAllRequiredFields(): void
+    {
+        $dto = new CartDto();
+
+        $cart = $dto->convert(null);
+
+        self::assertNotNull($cart);
+        self::assertTrue($dto->hasErrors());
+        self::assertArrayHasKey('products', $dto->errors);
+        self::assertArrayHasKey('delivery', $dto->errors);
+        self::assertArrayHasKey('promo_code', $dto->errors);
+    }
+
+    public function testNullPromoCodePassesValidationUnlikeMissingKey(): void
+    {
+        $dto = new CartDto();
+
+        $payload = $this->validPayload();
+        $payload['promo_code'] = null;
+        $cart = $dto->convert($payload);
+
+        self::assertFalse($dto->hasErrors());
+        self::assertSame('', $cart->promoCode);
+    }
+
+    public function testNonScalarProductsValueThrowsTypeErrorBeforeValidation(): void
+    {
+        $dto = new CartDto();
+
+        $payload = $this->validPayload();
+        $payload['products'] = 'garbage';
+
+        $this->expectException(\TypeError::class);
+
+        $dto->convert($payload);
+    }
+
+    public function testArrayPromoCodeThrowsTypeErrorBeforeValidation(): void
+    {
+        $dto = new CartDto();
+
+        $payload = $this->validPayload();
+        $payload['promo_code'] = ['evil'];
+
+        $this->expectException(\TypeError::class);
+
+        $dto->convert($payload);
+    }
+
+    public function testInvalidProductStillLandsInCartWithZeroedValues(): void
+    {
+        $dto = new CartDto();
+
+        $payload = $this->validPayload();
+        $payload['products'][0] = ['total_price' => 'abc', 'name' => 'Товар'];
+        $cart = $dto->convert($payload);
+
+        self::assertTrue($dto->hasErrors());
+        self::assertCount(1, $cart->products);
+        self::assertSame('Товар', $cart->products[0]->name);
+        self::assertSame(0, $cart->products[0]->total_price);
+    }
+
+    public function testConstructorConfigCanOverrideModelScenario(): void
+    {
+        $dto = new CartDto(['scenario' => 'hacked']);
+
+        self::assertSame('hacked', $dto->getScenario());
+    }
+
     private function validPayload(): array
     {
         return [

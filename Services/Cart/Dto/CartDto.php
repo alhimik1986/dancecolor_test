@@ -34,7 +34,7 @@ class CartDto extends Model
         $this->validate();
 
         // Защищаю промокод от несрабатывания, если его неправильно назовут или переименуют
-        if (!array_key_exists('promo_code', $data)) {
+        if (!array_key_exists('promo_code', $data ?? [])) {
             $this->addError('promo_code', 'Не указано поле promo_code');
         }
 

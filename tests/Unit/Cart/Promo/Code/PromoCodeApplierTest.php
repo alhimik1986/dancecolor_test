@@ -81,6 +81,33 @@ final class PromoCodeApplierTest extends Unit
         self::assertSame(100, $second->discount_price);
     }
 
+    public function testExpiredPromoStillAppliesWhenPassedDirectlyToApplier(): void
+    {
+        $product = $this->makeProduct(1000);
+        $promo = new PromoCode(
+            id: 1,
+            discount: 0.5,
+            validFrom: new DateTime('now - 2 days'),
+            validUntil: new DateTime('now - 1 day'),
+            minOrderValue: 100,
+            code: 'SALE',
+        );
+
+        $this->applier->apply([$product], $promo, 'SALE', 1000);
+
+        self::assertSame(500, $product->discount_price);
+    }
+
+    public function testDiscountGreaterThanOneProducesNegativePrice(): void
+    {
+        $product = $this->makeProduct(1000);
+        $promo = $this->makePromo(code: 'SALE', discount: 1.5, minOrderValue: 100);
+
+        $this->applier->apply([$product], $promo, 'SALE', 1000);
+
+        self::assertSame(-500, $product->discount_price);
+    }
+
     private function makeProduct(int $totalPrice): Product
     {
         return new Product(total_price: $totalPrice, name: 'Товар', category_id: 1, id: 1, seller_id: 1);

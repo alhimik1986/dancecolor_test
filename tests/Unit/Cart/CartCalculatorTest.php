@@ -102,17 +102,56 @@ final class CartCalculatorTest extends Unit
         self::assertSame(1000, $result->payments[0]->sum);
     }
 
+    public function testNullPayloadReturnsErrorsWithoutException(): void
+    {
+        $calculator = $this->makeCalculator();
+
+        $result = $calculator->calculate(null, true);
+
+        self::assertNotNull($result->errors);
+        self::assertArrayHasKey('products', $result->errors);
+        self::assertArrayHasKey('delivery', $result->errors);
+        self::assertArrayHasKey('promo_code', $result->errors);
+        self::assertSame([], $result->payments);
+    }
+
+    public function testDeliveryPromoGiftsAreFetchedButDiscardedByOrchestrator(): void
+    {
+        $giftRepository = new class implements GiftRepositoryInterface {
+            public int $calls = 0;
+
+            public function get(): array
+            {
+                ++$this->calls;
+
+                return [new Gift(id: 1, title: 'Подарок')];
+            }
+        };
+
+        $calculator = $this->makeCalculator(
+            deliveryPromo: new PromoDelivery(id: 1, minOrderValue: 100),
+            giftRepository: $giftRepository,
+        );
+
+        $result = $calculator->calculate($this->validPayload(promoCode: ''), false);
+
+        self::assertNull($result->errors);
+        self::assertSame(1, $giftRepository->calls);
+        self::assertFalse(property_exists($result->cart, 'gifts'));
+    }
+
     private function makeCalculator(
         array $categoryPromos = [],
         ?PromoCode $codePromo = null,
         ?PromoDelivery $deliveryPromo = null,
         ?PromoRegisteredCustomer $registeredPromo = null,
+        ?GiftRepositoryInterface $giftRepository = null,
     ): CartCalculator {
         return new CartCalculator(
             promoApplier: new PromoApplier(
                 promoCategoryApplier: new PromoCategoryApplier(),
                 promoCodeApplier: new PromoCodeApplier(),
-                promoDeliveryApplier: new PromoDeliveryApplier(new class implements GiftRepositoryInterface {
+                promoDeliveryApplier: new PromoDeliveryApplier($giftRepository ?? new class implements GiftRepositoryInterface {
                     public function get(): array
                     {
                         return [new Gift(id: 1, title: 'Подарок')];

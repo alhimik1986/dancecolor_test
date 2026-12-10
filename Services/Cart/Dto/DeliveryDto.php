@@ -28,7 +28,7 @@ class DeliveryDto extends Model
         $this->validate();
 
         // Защищаю поле от несрабатывания, если его неправильно назовут или переименуют
-        if (!array_key_exists('is_express_delivery', $data)) {
+        if (!array_key_exists('is_express_delivery', $data ?? [])) {
             $this->addError('is_express_delivery', 'Не указано поле is_express_delivery');
         }
 

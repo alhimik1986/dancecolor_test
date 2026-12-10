@@ -73,6 +73,17 @@ final class CartPaymentCalculatorTest extends Unit
         self::assertSame([$second], $bySeller[8]->products);
     }
 
+    public function testNegativeDiscountPriceFlowsIntoPaymentSum(): void
+    {
+        $product                 = $this->makeProduct(totalPrice: 1000, sellerId: 7);
+        $product->discount_price = -500;
+
+        $payments = $this->calculator->calculate([$product]);
+
+        self::assertCount(1, $payments);
+        self::assertSame(-500, $payments[0]->sum);
+    }
+
     private function makeProduct(int $totalPrice, int $sellerId): Product
     {
         return new Product(total_price: $totalPrice, name: 'Товар', category_id: 1, id: 1, seller_id: $sellerId);

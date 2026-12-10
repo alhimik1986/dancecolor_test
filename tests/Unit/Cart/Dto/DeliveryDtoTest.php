@@ -48,4 +48,41 @@ final class DeliveryDtoTest extends Unit
         self::assertTrue($dto->hasErrors());
         self::assertArrayHasKey('is_express_delivery', $dto->errors);
     }
+
+    public function testNullDataProducesErrorsForAllRequiredFields(): void
+    {
+        $dto = new DeliveryDto();
+
+        $delivery = $dto->convert(null);
+
+        self::assertNotNull($delivery);
+        self::assertTrue($dto->hasErrors());
+        self::assertArrayHasKey('price', $dto->errors);
+        self::assertArrayHasKey('is_express_delivery', $dto->errors);
+    }
+
+    public function testNegativePricePassesValidationAndProducesNegativeEntity(): void
+    {
+        $dto = new DeliveryDto();
+
+        $delivery = $dto->convert([
+            'price' => -300,
+            'is_express_delivery' => true,
+        ]);
+
+        self::assertFalse($dto->hasErrors());
+        self::assertSame(-300, $delivery->price);
+    }
+
+    public function testArrayPriceThrowsTypeErrorBeforeValidation(): void
+    {
+        $dto = new DeliveryDto();
+
+        $this->expectException(\TypeError::class);
+
+        $dto->convert([
+            'price' => ['x'],
+            'is_express_delivery' => true,
+        ]);
+    }
 }

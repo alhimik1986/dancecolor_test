@@ -18,6 +18,7 @@ use app\Services\Cart\Promo\Delivery\Entity\PromoDelivery;
 use app\Services\Cart\Promo\Delivery\PromoDeliveryApplier;
 use app\Services\Cart\Promo\Delivery\Repository\GiftRepositoryInterface;
 use app\Services\Cart\Promo\Delivery\Repository\PromoDeliveryRepositoryInterface;
+use app\Services\Cart\Entity\CartPromo;
 use app\Services\Cart\Promo\PromoApplier;
 use app\Services\Cart\Promo\RegisteredCustomer\Entity\PromoRegisteredCustomer;
 use app\Services\Cart\Promo\RegisteredCustomer\PromoRegisteredCustomerApplier;
@@ -121,6 +122,53 @@ final class PromoApplierTest extends Unit
         self::assertSame(1000, $cart->products[0]->discount_price);
         self::assertSame(500, $cart->products[1]->discount_price);
         self::assertSame(300, $cart->delivery->discount_price);
+    }
+
+    public function testNullPromoCodeInCartDoesNotMatchStoredCode(): void
+    {
+        $cart = $this->makeCart(promoCode: null);
+        $applier = $this->makeApplier(
+            codePromo: $this->makeCodePromo(code: 'SALE', discount: 0.5, minOrderValue: 100),
+        );
+
+        $applier->apply($cart, true);
+
+        self::assertSame(1000, $cart->products[0]->discount_price);
+        self::assertSame(500, $cart->products[1]->discount_price);
+    }
+
+    public function testApplyByPromoAppliesExplicitPromosWithoutRepositories(): void
+    {
+        $cart = $this->makeCart(promoCode: 'SALE');
+        $applier = $this->makeApplier();
+
+        $applier->applyByPromo($cart, new CartPromo(
+            promo_categories: [$this->makeCategoryPromo(discount: 0.1, categoryIds: [1])],
+            promo_code: $this->makeCodePromo(code: 'SALE', discount: 0.1, minOrderValue: 100),
+            promo_delivery: new PromoDelivery(id: 1, minOrderValue: 100),
+            promo_registered_customer: new PromoRegisteredCustomer(id: 1, discount: 0.1),
+        ), true);
+
+        self::assertSame(729, $cart->products[0]->discount_price);
+        self::assertSame(405, $cart->products[1]->discount_price);
+        self::assertSame(0, $cart->delivery->discount_price);
+    }
+
+    public function testOrderSumForThresholdsUsesPreDiscountTotals(): void
+    {
+        $cart = new Cart(
+            products: [new Product(total_price: 1000, name: 'Товар', category_id: 1, id: 1, seller_id: 1)],
+            delivery: new Delivery(price: 100, is_express_delivery: false),
+            promoCode: 'SALE',
+        );
+        $applier = $this->makeApplier(
+            categoryPromos: [$this->makeCategoryPromo(discount: 0.5, categoryIds: [1])],
+            codePromo: $this->makeCodePromo(code: 'SALE', discount: 0.5, minOrderValue: 800),
+        );
+
+        $applier->apply($cart, true);
+
+        self::assertSame(250, $cart->products[0]->discount_price);
     }
 
     private function makeCart(?string $promoCode): Cart
