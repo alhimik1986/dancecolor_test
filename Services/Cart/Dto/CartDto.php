@@ -9,6 +9,7 @@ use app\Services\Cart\Entity\Delivery;
 use app\Services\Cart\Entity\Product;
 use yii\base\Model;
 
+// todo: получать цены на товары и подсчёт доставки следует из базы данных, но пока сделал так (извне) для простоты, поскольку базы ещё нет.
 class CartDto extends Model
 {
     public ?array $products = null;

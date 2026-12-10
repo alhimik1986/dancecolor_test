@@ -23,11 +23,12 @@ readonly class CartCalculator
         $cart = $cartDto->convert($data);
 
         $payments = [];
+        $gifts = [];
         if (!$cartDto->hasErrors()) {
-            $this->promoApplier->apply($cart, $isUserRegistered);
+            $gifts = $this->promoApplier->apply($cart, $isUserRegistered);
             $payments = $this->cartPaymentCalculator->calculate($cart->products);
         }
 
-        return new CartResult(cart: $cart, payments: $payments, errors: $cartDto->hasErrors() ? $cartDto->errors : null);
+        return new CartResult(cart: $cart, payments: $payments, gifts: $gifts, errors: $cartDto->hasErrors() ? $cartDto->errors : null);
     }
 }

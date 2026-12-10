@@ -6,6 +6,7 @@ namespace app\Services\Cart\Promo;
 
 use app\Services\Cart\Entity\Cart;
 use app\Services\Cart\Entity\CartPromo;
+use app\Services\Cart\Entity\Gift;
 use app\Services\Cart\Entity\Product;
 use app\Services\Cart\Promo\Category\PromoCategoryApplier;
 use app\Services\Cart\Promo\Category\Repository\PromoCategoryRepositoryInterface;
@@ -31,20 +32,24 @@ readonly class PromoApplier
     ) {
     }
 
-    public function apply(Cart $cart, bool $isUserRegistered): void
+    /** @return Gift[] */
+    public function apply(Cart $cart, bool $isUserRegistered): array
     {
         $allPromo = $this->_getAllPromo($cart->promoCode);
-        $this->applyByPromo($cart, $allPromo, $isUserRegistered);
+        return $this->applyByPromo($cart, $allPromo, $isUserRegistered);
     }
 
-    public function applyByPromo(Cart $cart, CartPromo $allPromo, bool $isUserRegistered): void
+    /** @return Gift[] */
+    public function applyByPromo(Cart $cart, CartPromo $allPromo, bool $isUserRegistered): array
     {
         $orderSum = $this->_getOrderSum($cart->products);
 
         $this->promoCategoryApplier->apply($cart->products, $allPromo->promo_categories);
         $this->promoCodeApplier->apply($cart->products, $allPromo->promo_code, $cart->promoCode, $orderSum);
-        $this->promoDeliveryApplier->apply($cart->delivery, $allPromo->promo_delivery, $orderSum);
+        $gifts = $this->promoDeliveryApplier->apply($cart->delivery, $allPromo->promo_delivery, $orderSum);
         $this->promoRegisteredCustomerApplier->apply($cart->products, $allPromo->promo_registered_customer, $isUserRegistered);
+
+        return $gifts;
     }
 
     private function _getAllPromo(?string $promoCode): CartPromo

@@ -9,6 +9,7 @@ $db = require __DIR__ . '/test_db.php';
 return [
     'id' => 'basic-tests',
     'basePath' => dirname(__DIR__),
+    'container' => require __DIR__ . '/di_test.php',
     'bootstrap' => [
         \app\tests\Support\MailerBootstrap::class,
     ],

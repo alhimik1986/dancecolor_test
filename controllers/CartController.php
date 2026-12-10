@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\Services\Cart\CartCalculator;
 use Yii;
 use yii\web\Controller;
+use yii\web\Response;
 
 class CartController extends Controller
 {
@@ -15,7 +16,9 @@ class CartController extends Controller
         $data = $this->request->post('cart');
         $calculator = Yii::createObject(CartCalculator::class);
 
-        $result = $calculator->calculate($data, !Yii::$app->user->isGuest());
+        $result = $calculator->calculate($data, !Yii::$app->user->isGuest);
+
+        $this->response->format = Response::FORMAT_JSON;
 
         return ['result' => (array)$result];
     }

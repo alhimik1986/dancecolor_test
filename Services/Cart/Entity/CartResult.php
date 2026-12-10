@@ -10,6 +10,8 @@ class CartResult
         public Cart $cart,
         /** @var Payment[] */
         public array $payments,
+        /** @var Gift[] */
+        public array $gifts,
         /** @var string[][] | null */
         public ?array $errors,
     ) {
