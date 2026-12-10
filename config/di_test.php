@@ -1,3 +1,3 @@
 <?php
 
-return require __DIR__ . '/di_test.php';
+return require __DIR__ . '/di.php';
